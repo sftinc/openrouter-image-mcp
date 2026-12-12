@@ -11,7 +11,7 @@ An MCP (Model Context Protocol) server for AI image generation via OpenRouter AP
 
 ## Prerequisites
 
-- Node.js 22+
+- Node.js 26+
 - An [OpenRouter](https://openrouter.ai/) API key
 
 Verify your Node.js installation:
