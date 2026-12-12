@@ -176,8 +176,12 @@ The sort code is a base36-encoded timestamp that ensures files are listed in chr
 ## Development
 
 ```bash
-npm test    # Build and run the tests
+npm test             # Build and run the tests
+npm run lint         # oxlint (type-aware) and tsc --noEmit
+npm run format       # Prettier
 ```
+
+Requires Node 26+.
 
 ## License
 

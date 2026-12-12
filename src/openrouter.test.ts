@@ -3,7 +3,7 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { test } from "node:test";
-import { outputDir, resolveInput } from "./openrouter.js";
+import { generateImage, outputDir, resolveInput } from "./openrouter.js";
 
 await test("resolveInput", async () => {
   assert.equal(await resolveInput("https://example.com/a.png"), "https://example.com/a.png");
@@ -45,4 +45,30 @@ await test("outputDir", async () => {
   } finally {
     process.chdir(cwd);
   }
+});
+
+await test("generateImage sends background and layers in image_config", async (t) => {
+  process.env.OPENROUTER_API_KEY = "sk-or-test";
+  process.env.OUTPUT_DIR = await fs.mkdtemp(path.join(os.tmpdir(), "mcp-image-"));
+  let body: { image_config?: Record<string, unknown> } = {};
+  t.mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+    body = JSON.parse(init.body as string);
+    const images = [{ image_url: { url: "data:image/png;base64,AAAA" } }];
+    return Response.json({ choices: [{ message: { images } }] });
+  });
+  const base = { prompt: "p", filename: "f", aspect_ratio: "1:1", image_size: "1K" };
+
+  await generateImage({ ...base, background: "transparent" });
+  assert.deepEqual(body.image_config, {
+    aspect_ratio: "1:1",
+    image_size: "1K",
+    background: "transparent",
+    mime_type: "image/png",
+  });
+
+  await generateImage({ ...base, input_images: ["data:image/png;base64,AAAA"], layers: true });
+  assert.deepEqual(body.image_config, { image_size: "1K", task: "svg_layering" });
+
+  await assert.rejects(generateImage({ ...base, layers: true }), /exactly one input image/);
+  delete process.env.OUTPUT_DIR;
 });
