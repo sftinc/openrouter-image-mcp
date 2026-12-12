@@ -49,7 +49,7 @@ If any verification step fails (e.g., the requested region did not change, or an
 
 OUTPUT RULE
 Return ONLY the final image. Do not output any text, explanations, checklists, or reasoning.
-`.trim()
+`.trim();
 
 export const promptDescription = `
 Detailed text description of the image to generate or edit. Be specific about style, dimensions, colors, composition, and purpose.
@@ -116,4 +116,4 @@ Examples:
 - "Transfer the color palette and mood from the first image to the composition of the second image"
 - "Create a comparison image showing these design variations side by side with labels"
 - "Use the first image as a style reference and apply that artistic style to the scene in the second image"
-`.trim()
+`.trim();
