@@ -37,7 +37,7 @@ npm run build
 The image generation model is configured in `src/openrouter.ts`:
 
 ```typescript
-const GEMINI_MODEL = 'google/gemini-3.1-flash-image'
+const GEMINI_MODEL = 'google/gemini-nano-banana-3'
 ```
 
 To use a different model, change this value to any image-capable model available on [OpenRouter](https://openrouter.ai/models). After changing, rebuild with `npm run build`.
@@ -125,7 +125,9 @@ Generate images from text prompts or transform existing images.
 -   `filename` (required): Base filename for saved image (without extension)
 -   `input_images` (optional): Array of input images for image-to-image generation, editing, or combining multiple images. Each element can be a file path, URL, base64, or data URL.
 -   `aspect_ratio` (default: `1:1`): One of `1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9`
--   `image_size` (default: `1K`): `1K`, `2K` or `4K`
+-   `image_size` (default: `1K`): `1K`, `2K`, `4K` or `8K` (8K can take several minutes)
+-   `background` (optional): `auto`, `transparent` or `opaque`. `transparent` returns a PNG with a see-through background.
+-   `layers` (default: false): Split one input image into layers instead of generating a new one: the background with the objects removed and filled in, plus a transparent PNG per object or text element. Each layer is saved as its own file (`_1`, `_2`, …) and is billed like a generated image.
 -   `return_image` (default: false, or true when `RETURN_IMAGE` is set): Also return a small JPEG preview in the tool result, so the client can show the image. The full-size file is saved to disk. If saving fails, the preview is returned anyway, with a `save_error`.
 
 **Examples:**

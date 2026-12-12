@@ -5,8 +5,9 @@ import sharp from 'sharp'
 import { systemPrompt } from './prompt.js'
 
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1'
-const GEMINI_MODEL = 'google/gemini-3.1-flash-image'
-const TIMEOUT_MS = 180_000
+const GEMINI_MODEL = 'google/gemini-nano-banana-3'
+// 8K images can take several minutes; Google recommends a timeout of at least 300s.
+const TIMEOUT_MS = 360_000
 
 const IMAGE_MIME: Record<string, string> = {
 	png: 'image/png',
@@ -23,6 +24,8 @@ export type GenerateImageParams = {
 	filename: string
 	aspect_ratio?: string
 	image_size?: string
+	background?: 'auto' | 'transparent' | 'opaque'
+	layers?: boolean
 	return_image?: boolean
 }
 
@@ -74,10 +77,13 @@ export async function generateImage({
 	filename,
 	aspect_ratio,
 	image_size,
+	background,
+	layers,
 	return_image,
 }: GenerateImageParams): Promise<Content[]> {
 	const key = process.env.OPENROUTER_API_KEY
 	if (!key) throw new Error('OPENROUTER_API_KEY environment variable is not set. Set it in your MCP server config.')
+	if (layers && input_images?.length !== 1) throw new Error('layers needs exactly one input image to split.')
 
 	const imageUrls = await Promise.all((input_images ?? []).map(resolveInput))
 
@@ -98,7 +104,11 @@ export async function generateImage({
 					content: [...imageUrls.map((url) => ({ type: 'image_url', image_url: { url } })), { type: 'text', text: prompt }],
 				},
 			],
-			image_config: { aspect_ratio, image_size },
+			// background and task aren't in OpenRouter's docs, but it passes them through to Google (tested on Nano Banana 3).
+			// Layers keep the input image's shape, so no aspect ratio is sent with them.
+			image_config: layers
+				? { image_size, task: 'svg_layering' }
+				: { aspect_ratio, image_size, background, ...(background === 'transparent' && { mime_type: 'image/png' }) },
 		}),
 	})
 
@@ -143,9 +153,12 @@ export async function generateImage({
 		}
 		// When the save fails, the preview is the only copy of a paid result, so it's returned regardless.
 		if (return_image || saveError) {
-			// A small JPEG keeps the tool result well under client size limits; the file on disk is full size.
-			const preview = await sharp(buffer).resize(1024, 1024, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer()
-			previews.push({ type: 'image', data: preview.toString('base64'), mimeType: 'image/jpeg' })
+			// A small preview keeps the tool result well under client size limits; the file on disk is full size.
+			// It's a JPEG unless the image has transparency, which JPEG would turn black.
+			const img = sharp(buffer).resize(1024, 1024, { fit: 'inside', withoutEnlargement: true })
+			const png = (await img.metadata()).hasAlpha
+			const preview = await (png ? img.png() : img.jpeg({ quality: 80 })).toBuffer()
+			previews.push({ type: 'image', data: preview.toString('base64'), mimeType: png ? 'image/png' : 'image/jpeg' })
 		}
 	}
 
