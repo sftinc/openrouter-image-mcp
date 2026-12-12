@@ -18,7 +18,7 @@ server.registerTool(
         .array(z.string())
         .optional()
         .describe(
-          "Optional array of input images for image-to-image generation, editing, or combining multiple images. Each element can be a local file path, base64 string, data URL, or HTTP URL.",
+          "Optional array of input images for image-to-image generation, editing, or combining multiple images. Each element can be a local file path, base64 string, data URL, or HTTP URL. For a follow-up edit or a new variation, pass the user's original images again, not an earlier generated result, unless the user asks to build on that result: each pass over a generated image adds artifacts.",
         ),
       filename: z.string().describe("Base filename for saved image (without extension)"),
       aspect_ratio: z
