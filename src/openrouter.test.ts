@@ -5,7 +5,7 @@ import * as path from "node:path";
 import { test } from "node:test";
 import { outputDir, resolveInput } from "./openrouter.js";
 
-test("resolveInput", async () => {
+await test("resolveInput", async () => {
   assert.equal(await resolveInput("https://example.com/a.png"), "https://example.com/a.png");
   assert.equal(await resolveInput("data:image/png;base64,AAAA"), "data:image/png;base64,AAAA");
   assert.equal(await resolveInput("/9j/AAAA"), "data:image/png;base64,/9j/AAAA");
@@ -20,7 +20,7 @@ test("resolveInput", async () => {
   await assert.rejects(resolveInput("~/.ssh/config"), /Not a supported image input/);
 });
 
-test("outputDir", async () => {
+await test("outputDir", async () => {
   const cwd = process.cwd();
   try {
     process.env.OUTPUT_DIR = path.join(
