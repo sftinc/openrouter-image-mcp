@@ -5,7 +5,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
-import { generateImage, outputDir, resolveInput } from "./openrouter.js";
+import { generateImage, outputDir, resolveInput } from "./openrouter.ts";
 
 await test("resolveInput", async () => {
   assert.equal(await resolveInput("https://example.com/a.png"), "https://example.com/a.png");
@@ -131,7 +131,7 @@ await test("numbering: each image of one call gets its own number, in order", as
 await test("numbering: 20 parallel saves from 4 processes get 20 numbers", async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mcp-image-"));
   const script = `
-    import { generateImage } from "${new URL("./openrouter.js", import.meta.url).href}";
+    import { generateImage } from "${new URL("./openrouter.ts", import.meta.url).href}";
     const images = [{ image_url: { url: "data:image/png;base64,AAAA" } }];
     globalThis.fetch = async () => Response.json({ choices: [{ message: { images } }] });
     while (Date.now() < process.argv[2]); // All processes start saving at the same moment.

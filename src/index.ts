@@ -2,8 +2,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { generateImage } from "./openrouter.js";
-import { promptDescription } from "./prompt.js";
+import { generateImage } from "./openrouter.ts";
+import { promptDescription } from "./prompt.ts";
 
 const server = new McpServer({ name: "image-mcp", version: "1.1.0" });
 

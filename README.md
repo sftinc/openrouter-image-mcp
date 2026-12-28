@@ -27,7 +27,6 @@ If Node.js is not installed, download it from [nodejs.org](https://nodejs.org/en
 
 ```bash
 npm install
-npm run build
 ```
 
 ## Configuration
@@ -40,7 +39,7 @@ The image generation model is configured in `src/openrouter.ts`:
 const GEMINI_MODEL = "google/gemini-nano-banana-3";
 ```
 
-To use a different model, change this value to any image-capable model available on [OpenRouter](https://openrouter.ai/models). After changing, rebuild with `npm run build`.
+To use a different model, change this value to any image-capable model available on [OpenRouter](https://openrouter.ai/models). After changing it, restart the MCP server.
 
 ### Claude Code Global Configuration
 
@@ -51,7 +50,7 @@ Add the MCP server to your global Claude config at `~/.claude.json`:
   "mcpServers": {
     "image": {
       "command": "node",
-      "args": ["/path/to/image-mcp/dist/index.js"],
+      "args": ["/path/to/image-mcp/src/index.ts"],
       "env": {
         "OPENROUTER_API_KEY": "sk-or-your-api-key"
       }
@@ -69,7 +68,7 @@ Add a `.mcp.json` file to your project root:
   "mcpServers": {
     "image": {
       "command": "node",
-      "args": ["/path/to/image-mcp/dist/index.js"],
+      "args": ["/path/to/image-mcp/src/index.ts"],
       "env": {
         "OPENROUTER_API_KEY": "sk-or-your-api-key"
       }
@@ -92,7 +91,7 @@ Add this to your config file:
   "mcpServers": {
     "image": {
       "command": "node",
-      "args": ["/path/to/image-mcp/dist/index.js"],
+      "args": ["/path/to/image-mcp/src/index.ts"],
       "env": {
         "OPENROUTER_API_KEY": "sk-or-your-api-key",
         "OUTPUT_DIR": "/path/to/generated_images",
@@ -176,7 +175,7 @@ The hidden `.mcp-image.lock` file in the folder keeps servers that save at the s
 ## Development
 
 ```bash
-npm test             # Build and run the tests
+npm test             # Run the tests
 npm run lint         # oxlint (type-aware) and tsc --noEmit
 npm run format       # Prettier
 ```

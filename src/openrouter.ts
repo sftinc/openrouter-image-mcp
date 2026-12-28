@@ -4,7 +4,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import sharp from "sharp";
-import { systemPrompt } from "./prompt.js";
+import { systemPrompt } from "./prompt.ts";
 
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1";
 const GEMINI_MODEL = "google/gemini-nano-banana-3";
