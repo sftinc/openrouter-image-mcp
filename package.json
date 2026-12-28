@@ -14,16 +14,16 @@
     "lint": "oxlint --type-aware && tsc --noEmit"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "sharp": "^0.35.5",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "prettier": "^3.10.2",
-    "typescript": "^7.0.2"
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
   },
   "keywords": [
     "mcp",
