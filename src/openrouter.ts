@@ -1,6 +1,8 @@
+import { readdirSync, writeFileSync } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import sharp from "sharp";
 import { systemPrompt } from "./prompt.js";
 
@@ -78,6 +80,27 @@ function decodeImage(image: string): { buffer: Buffer; ext: string } {
   const m = image.match(/^data:image\/([a-z0-9+.-]+);base64,(.*)$/is);
   const ext = (m?.[1] ?? "png").toLowerCase().replace("jpeg", "jpg").replace("svg+xml", "svg");
   return { buffer: Buffer.from(m ? m[2] : image, "base64"), ext };
+}
+
+/**
+ * Saves a file under the folder's next number (0001_name.png, 0002_name.jpg, …) and returns its path. Plain numbers,
+ * because Finder misorders codes that mix letters and digits. Other server processes may be saving to the same folder,
+ * so an exclusive SQLite transaction on a hidden file serves as a lock; the system releases it if the process dies.
+ */
+function saveNumbered(dir: string, name: string, buffer: Buffer): string {
+  const lock = new DatabaseSync(path.join(dir, ".mcp-image.lock"), { timeout: 10_000 });
+  try {
+    lock.exec("BEGIN EXCLUSIVE");
+    const used = readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => !entry.isDirectory())
+      .map((entry) => Number(/^(\d{4,})_/.exec(entry.name)?.[1] ?? 0));
+    const number = String(Math.max(0, ...used) + 1).padStart(4, "0");
+    const filepath = path.join(dir, `${number}_${name}`);
+    writeFileSync(filepath, buffer, { flag: "wx" });
+    return filepath;
+  } finally {
+    lock.close();
+  }
 }
 
 export async function generateImage({
@@ -162,21 +185,16 @@ export async function generateImage({
       `The model returned no image (finish reason: ${choice?.native_finish_reason ?? choice?.finish_reason ?? "unknown"}). Its reply: ${content || "(empty)"}`,
     );
 
-  const base = `${Date.now().toString(36)}_${filename.replace(/[^a-z0-9_-]+/gi, "_").slice(0, 64) || "generated_image"}`;
+  const name = filename.replace(/[^a-z0-9_-]+/gi, "_").slice(0, 64) || "generated_image";
 
   const saved: Array<{ saved_to?: string; save_error?: string; size: string }> = [];
   const previews: Content[] = [];
-  for (const [i, image] of images.entries()) {
+  for (const image of images) {
     const { buffer, ext } = decodeImage(image);
     const size = `${Math.round(buffer.length / 1024)}KB`;
     let saveError: string | undefined;
     try {
-      const filepath = path.join(
-        await outputDir(),
-        `${base}${images.length > 1 ? `_${i + 1}` : ""}.${ext}`,
-      );
-      await fs.writeFile(filepath, buffer);
-      saved.push({ saved_to: filepath, size });
+      saved.push({ saved_to: saveNumbered(await outputDir(), `${name}.${ext}`, buffer), size });
     } catch (err) {
       saveError = `Not saved: ${(err as Error).message}`;
       saved.push({ save_error: saveError, size });

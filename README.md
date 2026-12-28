@@ -127,7 +127,7 @@ Generate images from text prompts or transform existing images.
 - `aspect_ratio` (default: `1:1`): One of `1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9`
 - `image_size` (default: `1K`): `1K`, `2K`, `4K` or `8K` (8K can take several minutes)
 - `background` (optional): `auto`, `transparent` or `opaque`. `transparent` returns a PNG with a see-through background.
-- `layers` (default: false): Split one input image into layers instead of generating a new one: the background with the objects removed and filled in, plus a transparent PNG per object or text element. Each layer is saved as its own file (`_1`, `_2`, …) and is billed like a generated image.
+- `layers` (default: false): Split one input image into layers instead of generating a new one: the background with the objects removed and filled in, plus a transparent PNG per object or text element. Each layer is saved as its own numbered file and is billed like a generated image.
 - `return_image` (default: false, or true when `RETURN_IMAGE` is set): Also return a small JPEG preview in the tool result, so the client can show the image. The full-size file is saved to disk. If saving fails, the preview is returned anyway, with a `save_error`.
 
 **Examples:**
@@ -167,11 +167,11 @@ Control image output through your prompt text:
 
 Generated images are saved to `OUTPUT_DIR`, or `./generated_images/` when it isn't set (see the fallback under Environment Variables), with filenames in the format:
 
-`{sort_code}_{filename}.{ext}`
+`{number}_{filename}.{ext}`
 
-When the model returns more than one image, each gets an index: `{sort_code}_{filename}_{index}.{ext}`.
+The number is one more than the highest number already in the folder, starting at `0001` (e.g., `0001_my_logo.png`, `0002_banner.jpg`), so files sort in the order they were made. When the model returns more than one image, each gets its own number. Subfolders are ignored, and gaps left by deleted files are not filled.
 
-The sort code is a base36-encoded timestamp that ensures files are listed in chronological order when sorted alphabetically (e.g., `mwws0za4_my_logo.png`).
+The hidden `.mcp-image.lock` file in the folder keeps servers that save at the same time from using the same number.
 
 ## Development
 
